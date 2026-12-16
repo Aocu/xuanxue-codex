@@ -47,6 +47,7 @@ cd scripts && npm install iztro --registry=https://registry.npmmirror.com   # �
 ```
 
 安装到 DSH：整个目录放进 `~/.dsh/skills/`（本机已在 `/root/.dsh/skills/mingli-xuanxue`），重启会话即被编入技能目录。
+其他平台（Claude Code、Cursor、Codex、Gemini、Cline、ChatGPT 等）见 `docs/PLATFORMS.md`，或用 `python3 install.py --platform <平台>` 一键安装。
 沙箱重置后先跑 `sh scripts/verify.sh`：报 ModuleNotFoundError 就重装 lunar_python，紫微报错就重装 iztro。
 
 ## 可信度与交叉验证（回答前先做）

@@ -27,10 +27,17 @@ SCRIPT_EXT = (".py", ".mjs", ".js", ".sh", ".json", ".md", ".txt")
 
 def collect():
     items = []
-    for fn in ("SKILL.md", "INSTALL.md"):
+    for fn in ("SKILL.md", "INSTALL.md", "README.md", "AGENTS.md", "LICENSE", "Makefile", "install.py"):
         p = os.path.join(ROOT, fn)
         if os.path.exists(p):
             items.append((p, f"{NAME}/{fn}"))
+    for d in ("docs", "bin", ".cursor"):
+        base = os.path.join(ROOT, d)
+        for r, _dirs, files in os.walk(base):
+            for fn in sorted(files):
+                p = os.path.join(r, fn)
+                rel = os.path.relpath(p, ROOT).replace(os.sep, "/")
+                items.append((p, f"{NAME}/{rel}"))
     refdir = os.path.join(ROOT, "references")
     for base, _dirs, files in os.walk(refdir):
         for fn in sorted(files):

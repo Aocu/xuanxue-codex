@@ -38,6 +38,26 @@
 
 ---
 
+## 跨平台安装（通用）
+
+仓库提供 `install.py`，一条命令装到不同平台：
+
+```sh
+python3 install.py --platform claude               # ~/.claude/skills/mingli-xuanxue
+python3 install.py --platform claude --with-deps   # 顺带 pip 安装依赖
+python3 install.py --platform dsh --with-deps      # ~/.dsh/skills/mingli-xuanxue
+python3 install.py --platform cursor --project .   # .cursor/rules + .xuanxue/
+python3 install.py --platform codex --project .    # AGENTS.md + .xuanxue/
+python3 install.py --platform gemini --project .   # GEMINI.md + .xuanxue/
+python3 install.py --platform cline --project .    # .clinerules + .xuanxue/
+python3 install.py --platform generic --dest /path/to/skills
+```
+
+各平台详细步骤（含 Claude.ai 上传 zip、ChatGPT GPT、API 自建、Windows 注意事项）见 [`docs/PLATFORMS.md`](docs/PLATFORMS.md)。
+
+自检：Linux/macOS `sh scripts/verify.sh`；Windows 或任意系统 `python scripts/verify.py`。
+命令行入口：`bin/xuanxue`（Unix）/ `bin/xuanxue.cmd`（Windows），或直接 `python scripts/xuan.py …`。
+
 ## 快速开始
 
 ### 作为 DSH / Agent Skill 安装
@@ -118,8 +138,13 @@ scripts/
   report.py              单文件 HTML 命盘报告
   build_site.py          知识库单页
   build_classics.py      典籍双栏对照本
-  verify.sh              自检脚本
+  verify.sh              自检脚本（Linux/macOS）
+  verify.py              自检脚本（跨平台）
   pack.py                打包分发 zip
+install.py               跨平台安装器（claude/dsh/cursor/codex/gemini/cline/generic）
+bin/                     命令行 wrapper（xuanxue / xuanxue.cmd）
+docs/PLATFORMS.md        各平台安装与使用说明
+AGENTS.md                通用项目规则入口
 preview/                 已生成的 HTML 样例
 ```
 
