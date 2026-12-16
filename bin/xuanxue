@@ -1,4 +1,4 @@
 #!/bin/sh
 DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 if command -v python3 >/dev/null 2>&1; then PY=python3; else PY=python; fi
-exec "$PY" "$DIR/../scripts/xuan.py" "$@"
+exec "$PY" "$DIR/../skills/mingli-xuanxue/scripts/xuan.py" "$@"

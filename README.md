@@ -1,6 +1,6 @@
 # 玄学法典 · Xuanxue Codex
 
-中国传统术数**知识库 + 可复算排盘工具**，同时是一个 Agent Skill（SKILL.md 规范）与独立命令行项目。
+中国传统术数**知识库 + 可复算排盘工具**，以 **Agent Skill**（`SKILL.md` 规范）与 **Claude 插件**（`.claude-plugin/`）两种形式分发，也可作为独立命令行项目使用。
 
 收录 28 门术数：**主修八门**（大六壬、小六壬、奇门遁甲、太乙神数、六爻/京房、梅花易数、紫微斗数、子平八字），辅修 20 门（七政四余、河洛理数、铁板神数、皇极经世、称骨、灵棋经、面相、手相、体相、测字、姓名学、形势/三合/玄空大卦/金锁玉关风水、建除/神煞/董公/乌兔择日、签诗、解梦等），并明确列出**不收录**项（数字能量、灵摆、扶乩、AI 算命）。
 
@@ -23,18 +23,31 @@
 
 ---
 
-## 主修八门
+## 三种安装形态
 
-| 门类 | 文档 | 脚本 | 可复算层 |
-|---|---|---|---|
-| 大六壬 | `references/shushu/main/daliuren.md` | `xuan.py daliuren` | 天地盘、四课、三传（九宗门）、十二天将、旬空、驿马 |
-| 小六壬 | `references/shushu/main/xiaoliuren.md` | `xuan.py xiaoliuren` | 六宫掌诀，三步顺数 |
-| 奇门遁甲 | `references/shushu/main/qimen.md` | `xuan.py qimen` | 时家·转盘·拆补：定局、三奇六仪、九星、八门、八神 |
-| 太乙神数 | `references/shushu/main/taiyi.md` | — | 结构文档（积年流派分歧，不实现排盘） |
-| 六爻（含京房） | `references/shushu/main/liuyao.md` | `xuan.py gua` | 八宫世应、纳甲、六亲、六神、动变、互卦 |
-| 梅花易数 | `references/shushu/main/meihua.md` | `xuan.py meihua` | 时间/数字起卦、体用互变 |
-| 紫微斗数 | `references/ziwei.md` | `xuan.py ziwei` | 十二宫、四化、大限（依赖 iztro） |
-| 子平八字 | `references/bazi.md` | `xuan.py bazi` | 四柱、十神、藏干、大运、流年 |
+| 形态 | 入口 | 适用 |
+|---|---|---|
+| **Skill** | `skills/mingli-xuanxue/SKILL.md` | Claude Code、Claude.ai、DSH、Cursor/Codex 规则等 |
+| **Claude 插件（含 marketplace）** | `.claude-plugin/plugin.json`、`.claude-plugin/marketplace.json`、`commands/xuanxue.md` | Claude Code `/plugin` 安装 |
+| **独立 CLI / Python** | `skills/mingli-xuanxue/scripts/xuan.py` | 任何终端、API、自建 Agent |
+
+---
+
+## 作为 Claude 插件安装
+
+在 Claude Code 里执行：
+
+```text
+/plugin marketplace add Aocu/xuanxue-codex
+/plugin install mingli-xuanxue@xuanxue-codex
+```
+
+安装后：
+- 技能名为 `mingli-xuanxue`，按描述自动触发；
+- 也可用 `/xuanxue 排个八字：1990-05-20 10:30 北京 男` 手动触发；
+- 插件自带 `skills/mingli-xuanxue/`（SKILL.md + references + scripts）。
+
+本地验证插件清单：`python3 -c "import json;json.load(open('.claude-plugin/plugin.json'))"`。
 
 ---
 
@@ -55,39 +68,54 @@ python3 install.py --platform generic --dest /path/to/skills
 
 各平台详细步骤（含 Claude.ai 上传 zip、ChatGPT GPT、API 自建、Windows 注意事项）见 [`docs/PLATFORMS.md`](docs/PLATFORMS.md)。
 
-自检：Linux/macOS `sh scripts/verify.sh`；Windows 或任意系统 `python scripts/verify.py`。
-命令行入口：`bin/xuanxue`（Unix）/ `bin/xuanxue.cmd`（Windows），或直接 `python scripts/xuan.py …`。
+自检：Linux/macOS `sh skills/mingli-xuanxue/scripts/verify.sh`；Windows 或任意系统 `python skills/mingli-xuanxue/scripts/verify.py`。
+命令行入口：`bin/xuanxue`（Unix）/ `bin/xuanxue.cmd`（Windows），或直接 `python skills/mingli-xuanxue/scripts/xuan.py …`。
 
-## 快速开始
-
-### 作为 DSH / Agent Skill 安装
+### 手动安装为 Skill（任意支持 SKILL.md 的 Agent）
 
 ```sh
-mkdir -p ~/.dsh/skills
-cp -r xuanxue-codex ~/.dsh/skills/mingli-xuanxue
 pip install lunar_python markdown
-cd ~/.dsh/skills/mingli-xuanxue/scripts && npm install iztro --registry=https://registry.npmmirror.com
-sh ~/.dsh/skills/mingli-xuanxue/scripts/verify.sh   # 输出 ALL OK
+mkdir -p ~/.claude/skills
+cp -r skills/mingli-xuanxue ~/.claude/skills/
+cd ~/.claude/skills/mingli-xuanxue/scripts && npm install iztro --registry=https://registry.npmmirror.com
+sh ~/.claude/skills/mingli-xuanxue/scripts/verify.sh   # 输出 ALL OK
 ```
 
-技能名是 `mingli-xuanxue`（`SKILL.md` 的 name 字段），目录名需与 name 一致。
+技能名是 `mingli-xuanxue`（`SKILL.md` 的 name 字段），目录名需与 name 一致。DSH 同理放到 `~/.dsh/skills/mingli-xuanxue`。
 
-### 直接使用命令行
+---
+
+## 主修八门
+
+| 门类 | 文档 | 脚本 | 可复算层 |
+|---|---|---|---|
+| 大六壬 | `skills/mingli-xuanxue/references/shushu/main/daliuren.md` | `xuan.py daliuren` | 天地盘、四课、三传（九宗门）、十二天将、旬空、驿马 |
+| 小六壬 | `skills/mingli-xuanxue/references/shushu/main/xiaoliuren.md` | `xuan.py xiaoliuren` | 六宫掌诀，三步顺数 |
+| 奇门遁甲 | `skills/mingli-xuanxue/references/shushu/main/qimen.md` | `xuan.py qimen` | 时家·转盘·拆补：定局、三奇六仪、九星、八门、八神 |
+| 太乙神数 | `skills/mingli-xuanxue/references/shushu/main/taiyi.md` | — | 结构文档（积年流派分歧，不实现排盘） |
+| 六爻（含京房） | `skills/mingli-xuanxue/references/shushu/main/liuyao.md` | `xuan.py gua` | 八宫世应、纳甲、六亲、六神、动变、互卦 |
+| 梅花易数 | `skills/mingli-xuanxue/references/shushu/main/meihua.md` | `xuan.py meihua` | 时间/数字起卦、体用互变 |
+| 紫微斗数 | `skills/mingli-xuanxue/references/ziwei.md` | `xuan.py ziwei` | 十二宫、四化、大限（依赖 iztro） |
+| 子平八字 | `skills/mingli-xuanxue/references/bazi.md` | `xuan.py bazi` | 四柱、十神、藏干、大运、流年 |
+
+---
+
+## 直接使用命令行
 
 ```sh
 pip install lunar_python markdown
-cd scripts && npm install iztro      # 仅紫微需要
+cd skills/mingli-xuanxue/scripts && npm install iztro      # 仅紫微需要
 
-python3 scripts/xuan.py bazi --date 1990-05-20 --time 10:30 --gender 男 --lon 116.4
-python3 scripts/xuan.py ziwei --date 1990-05-20 --time 10:30 --gender 男
-python3 scripts/xuan.py daliuren --date 2026-11-27 --time 10:30
-python3 scripts/xuan.py qimen --date 2026-11-27 --time 10:30
-python3 scripts/xuan.py xiaoliuren --date 2026-11-23 --time 10:30
-python3 scripts/xuan.py gua --lines 8,7,8,7,9,8 --date 2026-03-15
-python3 scripts/xuan.py meihua --date 2026-11-23 --time 10:30
-python3 scripts/xuan.py xuankong --period 8 --sitting 子
-python3 scripts/xuan.py minggua --year 1990 --gender 男
-python3 scripts/xuan.py huangli --date 2026-11-23
+python3 skills/mingli-xuanxue/scripts/xuan.py bazi --date 1990-05-20 --time 10:30 --gender 男 --lon 116.4
+python3 skills/mingli-xuanxue/scripts/xuan.py ziwei --date 1990-05-20 --time 10:30 --gender 男
+python3 skills/mingli-xuanxue/scripts/xuan.py daliuren --date 2026-11-27 --time 10:30
+python3 skills/mingli-xuanxue/scripts/xuan.py qimen --date 2026-11-27 --time 10:30
+python3 skills/mingli-xuanxue/scripts/xuan.py xiaoliuren --date 2026-11-23 --time 10:30
+python3 skills/mingli-xuanxue/scripts/xuan.py gua --lines 8,7,8,7,9,8 --date 2026-03-15
+python3 skills/mingli-xuanxue/scripts/xuan.py meihua --date 2026-11-23 --time 10:30
+python3 skills/mingli-xuanxue/scripts/xuan.py xuankong --period 8 --sitting 子
+python3 skills/mingli-xuanxue/scripts/xuan.py minggua --year 1990 --gender 男
+python3 skills/mingli-xuanxue/scripts/xuan.py huangli --date 2026-11-23
 ```
 
 ---
@@ -105,47 +133,23 @@ python3 scripts/xuan.py huangli --date 2026-11-23
 ## 目录结构
 
 ```
-SKILL.md                 技能主文档（触发词、标准动作、常见坑）
-INSTALL.md               安装与自检
-README.md                本文件
-references/
-  bazi.md                八字：四柱、十神、旺衰、格局用神、大运流年、胎元命宫身宫
-  ziwei.md               紫微：星曜、四化、三方四正、大限、版本源流
-  fengshui.md            风水：形势 vs 理气、八宅、玄空飞星、罗盘、红线
-  divination.md          占筮：大衍/金钱卦、六爻装卦、梅花、择日、断卦方法论
-  classics.md            典籍精读：周易/道德经/庄子/王阳明/阴符经/清静经
-  sources.md             文献源流与可信度分级、分领域书目
-  crosscheck.md          交叉验证规程、争议对照表、结论分级
-  errata.md              审校记录：删改条目与依据
-  boundaries.md          边界：能说什么、不能说什么
-  workflow.md            解盘工作流
-  shushu/                术数 28 门总览与主修/辅修文档
-    index.md             总览：E1/E2/E3/X 分级、主修八门、准入标准
-    main/*.md            大六壬、小六壬、奇门、太乙、六爻（含京房）、梅花
-    *.md                 三式、易占、命理、相法、风水、择日、杂占
-scripts/
-  xuan.py                统一入口：bazi|ziwei|daliuren|qimen|xiaoliuren|gua|meihua|
-                         xuankong|minggua|bazhai|shan|huangli|find|yun
-  core.py                干支/五行/十神/藏干/八卦/二十四山常量
-  bazi.py                八字排盘（lunar_python）
-  ziwei.mjs              紫微排盘（iztro）
-  daliuren.py            大六壬排盘
-  qimen.py               时家奇门（转盘·拆补）
-  xiaoliuren.py          小六壬掌诀
-  gua.py                 六爻装卦 / 梅花起卦
-  fengshui.py            玄空、八宅、三元九运
-  huangli.py             黄历 / 择日
-  report.py              单文件 HTML 命盘报告
-  build_site.py          知识库单页
-  build_classics.py      典籍双栏对照本
-  verify.sh              自检脚本（Linux/macOS）
-  verify.py              自检脚本（跨平台）
-  pack.py                打包分发 zip
+.claude-plugin/
+  plugin.json            插件清单（name: mingli-xuanxue）
+  marketplace.json       marketplace 清单（name: xuanxue-codex）
+commands/xuanxue.md      /xuanxue 斜杠命令
+skills/mingli-xuanxue/   技能本体（SKILL.md 规范）
+  SKILL.md               触发词、标准动作、常见坑
+  INSTALL.md             安装与自检
+  references/            知识库（含 shushu/ 28 门）
+  scripts/               排盘脚本（xuan.py 统一入口）
+  preview/               HTML 样例
 install.py               跨平台安装器（claude/dsh/cursor/codex/gemini/cline/generic）
+AGENTS.md                通用项目规则入口
 bin/                     命令行 wrapper（xuanxue / xuanxue.cmd）
 docs/PLATFORMS.md        各平台安装与使用说明
-AGENTS.md                通用项目规则入口
-preview/                 已生成的 HTML 样例
+README.md                本文件
+LICENSE                  MIT
+Makefile                 test / install-claude / install-dsh / pack
 ```
 
 ---
@@ -153,12 +157,13 @@ preview/                 已生成的 HTML 样例
 ## 自检
 
 ```sh
-sh scripts/verify.sh
+sh skills/mingli-xuanxue/scripts/verify.sh     # Linux/macOS
+python skills/mingli-xuanxue/scripts/verify.py # Windows / 任意系统
 ```
 
 当前 12 项：Python 依赖、Node/iztro、八字、玄空、八宅、六爻、梅花、黄历、紫微、知识库文件、构建路径、术数主修（大六壬/奇门/小六壬）。全部通过打印 `ALL OK`。
 
-`pack.py` 可打包为 zip：`python3 scripts/pack.py --out dist/xuanxue-codex.zip`。
+打包技能 zip：`python3 skills/mingli-xuanxue/scripts/pack.py --out dist/mingli-xuanxue.zip`。
 
 ---
 
@@ -175,9 +180,9 @@ sh scripts/verify.sh
 
 ## 参与
 
-- 新增术数门类前先读 `references/shushu/index.md` 的准入清单；
-- 新增规则须过 `references/sources.md` 的五道检验；
-- 修改常量表后重跑 `sh scripts/verify.sh`，并在 `references/errata.md` 登记。
+- 新增术数门类前先读 `skills/mingli-xuanxue/references/shushu/index.md` 的准入清单；
+- 新增规则须过 `skills/mingli-xuanxue/references/sources.md` 的五道检验；
+- 修改常量表后重跑 `sh skills/mingli-xuanxue/scripts/verify.sh`，并在 `references/errata.md` 登记。
 
 ---
 

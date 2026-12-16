@@ -1,0 +1,11 @@
+{
+  "name": "mingli-xuanxue",
+  "description": "玄学法典：28 门中国传统术数知识库与可复算排盘工具（八字/紫微/大六壬/小六壬/奇门/太乙/六爻/梅花/风水/择日）",
+  "version": "1.1.0",
+  "author": { "name": "Aocu" },
+  "homepage": "https://github.com/Aocu/xuanxue-codex",
+  "repository": "https://github.com/Aocu/xuanxue-codex",
+  "license": "MIT",
+  "keywords": ["divination", "bazi", "ziwei", "qimen", "daliuren", "liuyao", "meihua", "shushu", "agent-skill"],
+  "skills": "./skills/"
+}

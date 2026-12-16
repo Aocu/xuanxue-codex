@@ -21,6 +21,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 SKILL_NAME = "mingli-xuanxue"
+SKILL_SRC = ROOT / "skills" / SKILL_NAME
+if not SKILL_SRC.exists():
+    SKILL_SRC = ROOT
 IGNORE = shutil.ignore_patterns(".git", "node_modules", "__pycache__", "*.pyc", "dist", ".venv", "preview")
 
 RULE_TITLE = "# mingli-xuanxue（玄学法典）"
@@ -40,7 +43,7 @@ def copy_skill(dest: Path, force: bool) -> bool:
             return False
         shutil.rmtree(dest)
     dest.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copytree(ROOT, dest, ignore=IGNORE)
+    shutil.copytree(SKILL_SRC, dest, ignore=IGNORE)
     print("[ok] 技能已复制到：%s" % dest)
     return True
 
@@ -66,7 +69,7 @@ def install_deps(with_ziwei: bool):
         if npm:
             print("[deps] npm install iztro")
             subprocess.call([npm, "install", "iztro", "--registry=https://registry.npmmirror.com"],
-                            cwd=str(ROOT / "scripts"))
+                            cwd=str(SKILL_SRC / "scripts"))
         else:
             print("[deps] 未找到 npm，跳过 iztro（紫微功能需要）")
 

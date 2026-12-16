@@ -15,9 +15,9 @@
 | Cline / Roo | 否（规则） | ✅ | `install.py --platform cline --project .` |
 | ChatGPT / Custom GPT | 否 | 无代码执行 | 上传文档到 Knowledge + Instructions |
 | API / 自建 Agent | 看实现 | 看工具 | 注入 SKILL.md + 给 read/shell 工具 |
-| 任意终端 | — | ✅ | `python scripts/xuan.py …` |
+| 任意终端 | — | ✅ | `python skills/mingli-xuanxue/scripts/xuan.py …` |
 
-依赖：Python 3.9+（必需）、`pip install lunar_python markdown`；紫微另需 Node 18+ 与 `cd scripts && npm install iztro`。
+依赖：Python 3.9+（必需）、`pip install lunar_python markdown`；紫微另需 Node 18+ 与 `cd skills/mingli-xuanxue/scripts && npm install iztro`。
 
 ---
 
@@ -28,7 +28,8 @@
 python3 install.py --platform claude --with-deps
 # 或手动
 mkdir -p ~/.claude/skills
-git clone https://github.com/Aocu/xuanxue-codex.git ~/.claude/skills/mingli-xuanxue
+git clone https://github.com/Aocu/xuanxue-codex.git
+cp -r xuanxue-codex/skills/mingli-xuanxue ~/.claude/skills/
 cd ~/.claude/skills/mingli-xuanxue/scripts && npm install iztro
 sh ~/.claude/skills/mingli-xuanxue/scripts/verify.sh
 ```
@@ -40,7 +41,7 @@ sh ~/.claude/skills/mingli-xuanxue/scripts/verify.sh
 ## 2. Claude.ai / Desktop（上传 zip）
 
 ```sh
-python3 scripts/pack.py --out dist/mingli-xuanxue.zip
+python3 skills/mingli-xuanxue/scripts/pack.py --out dist/mingli-xuanxue.zip
 ```
 
 把 zip 顶层目录命名为 `mingli-xuanxue/`；在 Claude → Customize → Skills → Add → Upload skill 上传。聊天沙箱未必装了 `lunar_python`，脚本可能跑不了，文档规则仍可读。
@@ -100,15 +101,15 @@ python3 install.py --platform cline --project /你的项目
 
 1. system prompt 注入 `SKILL.md`；
 2. 工具：文件读取（限定项目目录）、shell（可选）、Web（可选）；
-3. prompt 中写：涉及盘面先运行 `python3 scripts/xuan.py …`，解释前读 `references/sources.md` 与 `crosscheck.md`；
+3. prompt 中写：涉及盘面先运行 `python3 skills/mingli-xuanxue/scripts/xuan.py …`，解释前读 `references/sources.md` 与 `crosscheck.md`；
 4. 返回格式：A 盘面 / B 规则 / C 建议。
 
 ## 10. 纯命令行（所有系统）
 
 ```sh
-python3 scripts/xuan.py bazi --date 1990-05-20 --time 10:30 --gender 男 --lon 116.4
+python3 skills/mingli-xuanxue/scripts/xuan.py bazi --date 1990-05-20 --time 10:30 --gender 男 --lon 116.4
 # Windows
-python scripts\xuan.py bazi --date 1990-05-20 --time 10:30 --gender 男 --lon 116.4
+python skills\mingli-xuanxue\scripts\xuan.py bazi --date 1990-05-20 --time 10:30 --gender 男 --lon 116.4
 ```
 
 也可把 `bin/` 加入 PATH：Linux/macOS 用 `bin/xuanxue`，Windows 用 `bin\xuanxue.cmd`。
@@ -117,14 +118,14 @@ python scripts\xuan.py bazi --date 1990-05-20 --time 10:30 --gender 男 --lon 11
 
 ## 自检
 
-- Linux/macOS：`sh scripts/verify.sh`
-- Windows：`python scripts\verify.py`（跨平台 `verify.py` 各系统都能用）
+- Linux/macOS：`sh skills/mingli-xuanxue/scripts/verify.sh`
+- Windows：`python skills\mingli-xuanxue\scripts\verify.py`（跨平台 `verify.py` 各系统都能用）
 
 ## Windows 注意
 
 - 用 `python` 而非 `python3`；路径用反斜杠或正斜杠均可；
 - 若中文输出乱码，先 `chcp 65001`；
-- `iztro` 安装：`cd scripts` 后 `npm install iztro --registry=https://registry.npmmirror.com`；
+- `iztro` 安装：`cd skills/mingli-xuanxue/scripts` 后 `npm install iztro --registry=https://registry.npmmirror.com`；
 - `install.py` 在 Windows 上同样可用（`python install.py --platform cursor --project .`）。
 
 ## 排错
@@ -132,7 +133,7 @@ python scripts\xuan.py bazi --date 1990-05-20 --time 10:30 --gender 男 --lon 11
 | 现象 | 处理 |
 |---|---|
 | ModuleNotFoundError: lunar_python | `pip install lunar_python markdown` |
-| 紫微报 Cannot find package 'iztro' | `cd scripts && npm install iztro` |
+| 紫微报 Cannot find package 'iztro' | `cd skills/mingli-xuanxue/scripts && npm install iztro` |
 | 技能没被加载 | 检查目录名是否 `mingli-xuanxue`、`SKILL.md` 是否在目录根、平台是否支持 |
 | Claude 不自动触发 | 在 description 里加入你常用的说法（排盘、看命、起卦等） |
 | 中文路径问题 | 用 UTF-8 编码保存，避免在路径中混用特殊字符 |

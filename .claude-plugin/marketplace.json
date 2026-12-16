@@ -1,0 +1,12 @@
+{
+  "name": "xuanxue-codex",
+  "owner": { "name": "Aocu" },
+  "plugins": [
+    {
+      "name": "mingli-xuanxue",
+      "source": "./",
+      "description": "玄学法典：28 门中国传统术数知识库与可复算排盘工具",
+      "version": "1.1.0"
+    }
+  ]
+}

@@ -1,2 +1,2 @@
 @echo off
-python "%~dp0..\scripts\xuan.py" %*
+python "%~dp0..\skills\mingli-xuanxue\scripts\xuan.py" %*
