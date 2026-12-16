@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>餐饮开店 · 保本点测算</title>
+<style>
+:root{--paper:#f7f2e7;--ink:#2b2620;--sub:#6b6659;--line:#ded5c2;--red:#96382c;--green:#3d6a5f;--gold:#a8894f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);
+ font:15px/1.75 -apple-system,"PingFang SC","Noto Serif CJK SC",serif}
+.wrap{max-width:640px;margin:0 auto;padding:22px 16px 64px}
+h1{font-size:20px;letter-spacing:.08em;margin:0 0 4px}
+.sub{color:var(--sub);font-size:12.5px;margin-bottom:20px}
+.card{background:#fffdf7;border:1px solid var(--line);border-radius:10px;padding:15px 16px;margin-bottom:14px}
+.card h2{font-size:13px;letter-spacing:.12em;color:var(--red);margin:0 0 12px;font-weight:600}
+.row{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.row label{flex:1;font-size:13.5px;color:#3c372f}
+.row input{width:110px;border:1px solid var(--line);background:#fff;border-radius:6px;
+ padding:7px 9px;font:15px/1.2 inherit;text-align:right;color:var(--ink)}
+.row .u{width:34px;color:var(--sub);font-size:12px}
+.hint{color:var(--sub);font-size:11.5px;margin:-4px 0 10px;line-height:1.6}
+.out{background:#fffdf7;border:1px solid var(--line);border-left:4px solid var(--green);border-radius:10px;padding:14px 16px}
+.out .line{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.out .line:last-child{border:none}
+.out .k{color:var(--sub)}
+.out .v{font-weight:600}
+.big{font-size:22px;color:var(--red);letter-spacing:.02em}
+.warn{margin-top:12px;padding:10px 12px;background:#fbf1ec;border-radius:8px;color:#7d3b2c;font-size:12.5px;display:none}
+footer{color:var(--sub);font-size:11.5px;margin-top:22px;line-height:1.8}
+</style></head><body><div class="wrap">
+<h1>餐饮开店 · 保本点测算</h1>
+<div class="sub">填你预估的数，下面即时出「每天要做多少钱才不亏」。数字会记住，可以反复调。</div>
+
+<div class="card"><h2>固定成本（每月）</h2>
+ <div class="row"><label>房租 + 物业</label><input id="rent" type="number" value="8000"><span class="u">元</span></div>
+ <div class="row"><label>人工（含自己？见下）</label><input id="labor" type="number" value="12000"><span class="u">元</span></div>
+ <div class="row"><label>水电燃气</label><input id="util" type="number" value="3000"><span class="u">元</span></div>
+ <div class="row"><label>折旧摊销（装修÷月数）</label><input id="dep" type="number" value="2000"><span class="u">元</span></div>
+ <div class="row"><label>其他固定（证照/软件/杂费）</label><input id="other" type="number" value="1000"><span class="u">元</span></div>
+ <div class="hint">装修 12 万分 24 个月摊 = 5000/月。自己若不开工资，人工里只算请的人。</div>
+</div>
+
+<div class="card"><h2>变动与经营</h2>
+ <div class="row"><label>食材成本率</label><input id="fc" type="number" value="38"><span class="u">%</span></div>
+ <div class="row"><label>平台佣金 + 包装（外卖占比内）</label><input id="comm" type="number" value="6"><span class="u">%</span></div>
+ <div class="row"><label>客单价</label><input id="price" type="number" value="28"><span class="u">元</span></div>
+ <div class="row"><label>营业天数 / 月</label><input id="days" type="number" value="30"><span class="u">天</span></div>
+ <div class="hint">佣金按「外卖占营业额 30%、佣金 20%、包装 1 元/单」粗算，整体约 6–8%。纯堂食填 0–1。</div>
+</div>
+
+<div class="out" id="out"></div>
+<div class="warn" id="warn"></div>
+
+<footer>
+算法：保本月流水 = 固定成本 ÷（1 − 食材率 − 佣金率）；保本日流水再 ÷ 营业天数；保本单量 = 保本日流水 ÷ 客单价。<br>
+这是<strong>不亏现金</strong>的线，不是赚钱的线。要看回本，还得算初始投入 ÷ 月净利。<br>
+纸面数字永远比实际乐观：把预估流水再打七折，还敢开，才算想清楚。
+</footer>
+</div>
+<script>
+var ids=['rent','labor','util','dep','other','fc','comm','price','days'];
+function num(id){var v=parseFloat(document.getElementById(id).value);return isFinite(v)?v:0}
+function calc(){
+  var fixed=num('rent')+num('labor')+num('util')+num('dep')+num('other');
+  var fc=num('fc')/100, cm=num('comm')/100, price=num('price'), days=Math.max(1,num('days'));
+  var cmr=Math.min(0.95, fc+cm);
+  var be=cmr>=0.98?Infinity:fixed/(1-cmr);
+  var perDay=be/days, orders=perDay/(price||1);
+  var g=document.getElementById('out'), w=document.getElementById('warn');
+  if(!isFinite(be)){g.innerHTML='<div class="line"><span class="k">食材+佣金率过高，无法保本</span></div>';w.style.display='none';return}
+  g.innerHTML=
+   '<div class="line"><span class="k">月固定成本</span><span class="v">'+fixed.toLocaleString()+' 元</span></div>'+
+   '<div class="line"><span class="k">毛利率（1−食材−佣金）</span><span class="v">'+((1-cmr)*100).toFixed(1)+'%</span></div>'+
+   '<div class="line"><span class="k">保本月流水</span><span class="v big">'+Math.round(be).toLocaleString()+' 元</span></div>'+
+   '<div class="line"><span class="k">保本日流水</span><span class="v">'+Math.round(perDay).toLocaleString()+' 元</span></div>'+
+   '<div class="line"><span class="k">保本日单量（客单价 '+price+'）</span><span class="v">'+Math.ceil(orders)+' 单</span></div>'+
+   '<div class="line"><span class="k">打七折后需要日流水</span><span class="v">'+Math.round(perDay/0.7).toLocaleString()+' 元</span></div>';
+  var msg='';
+  if(orders>150) msg='保本要每天 '+Math.ceil(orders)+' 单：这个量通常需要外卖+堂食双线，且出餐速度跟得上。先确认你的店能不能做这么多单，再谈别的。';
+  else if(perDay>6000) msg='保本日流水超过 6000 元：属于中大型店的门槛。新手+兄弟合伙，一次到位风险偏大，建议先用档口/小店验证品类。';
+  else if(perDay<1500) msg='保本线偏低，注意是不是漏算了人工（自己没算工资）或折旧。';
+  w.textContent=msg; w.style.display=msg?'block':'none';
+  try{localStorage.setItem('shopcalc',JSON.stringify(ids.reduce(function(o,i){o[i]=document.getElementById(i).value;return o},{})))}catch(e){}
+}
+try{var s=JSON.parse(localStorage.getItem('shopcalc')||'{}');ids.forEach(function(i){if(s[i]!=null)document.getElementById(i).value=s[i]})}catch(e){}
+ids.forEach(function(i){document.getElementById(i).addEventListener('input',calc)});
+calc();
+</script></body></html>
